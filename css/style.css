@@ -223,12 +223,6 @@ a.price:hover { text-decoration: underline; }
 .dkv dt { color: var(--muted); }
 .dkv dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
 .detail-buy { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-@media (max-width: 700px) {
-  .detail-box { width: calc(100vw - 54px); max-width: 100%; position: sticky; left: 0; padding: 12px; gap: 12px; }
-  .detail-box.has-img, .dkv { grid-template-columns: 1fr; gap: 4px; }
-  .detail-img { max-width: 240px; }
-  .detail-img img { max-height: 180px; }
-}
 .tbl td.name { font-weight: 700; }
 .tbl td.col-price { font-weight: 700; color: var(--accent); white-space: nowrap; }
 .tbl td.note { min-width: 180px; color: var(--text); line-height: 1.4; }
@@ -377,16 +371,61 @@ a.price:hover { text-decoration: underline; }
   body.nav-open .tabs { display: flex; }
   .toolbar { position: static; }
 }
-@media (max-width: 600px) {
-  .container { padding: 0 12px; }
-  .tier-row { grid-template-columns: 58px 1fr; }
-  .tier-label { font-size: 16px; }
+@media (max-width: 760px) {
+  .container { padding: 0 10px; }
+  .hero h1 { font-size: 26px; }
+  .hero p { font-size: 14px; }
+  .page-head { gap: 12px; margin-bottom: 12px; }
+  .page-emoji { width: 44px; height: 44px; font-size: 22px; border-radius: 12px; }
+  .page-head h1 { font-size: 20px; }
+  .info-box { padding: 10px 12px; font-size: 13px; }
+  .pending { padding: 10px; }
+
+  /* Таблицы без горизонтального скролла на мобиле */
+  .table-wrap { overflow-x: visible; }
+  .tbl, .tbl tbody, .tbl tr, .tbl td { display: block; width: 100%; }
+  .tbl thead { display: none; }
+  .tbl tbody tr[data-item] {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px;
+    padding: 9px 10px 9px 12px; border-top: 1px solid var(--line);
+  }
+  .tbl tbody tr[data-item]:first-child { border-top: 0; }
+  .tbl td { padding: 0; border: 0; width: auto; font-size: 12px; color: var(--muted); }
+  .tbl td:empty { display: none; }
+  .tbl td.name { flex: 1 1 140px; min-width: 0; font-size: 14px; color: var(--text); }
+  .tbl td.col-price { font-size: 13px; color: var(--accent); margin-left: auto; }
+  .tbl td.col-chev { width: auto; padding: 0 2px; margin-left: 4px; }
+  .tbl tbody tr.tier-gap, .tbl tbody tr.tier-gap td { display: block; width: 100%; height: 8px; padding: 0; }
+  .tbl tbody tr.detail-row, .tbl tbody tr.detail-row td { display: block; width: 100%; padding: 0; }
+  .tbl .note-row, .tbl .note-row td, .tbl .group-row, .tbl .group-row td { display: block; width: 100%; }
+
+  .detail-box { width: 100%; position: static; padding: 10px 12px; gap: 10px; }
+  .detail-box.has-img, .dkv { grid-template-columns: 1fr; gap: 3px; }
+  .detail-img { max-width: 170px; }
+  .detail-img img { max-height: 140px; }
+  .detail-head { font-size: 14px; margin-bottom: 6px; }
+  .dkv { font-size: 12px; }
+
+  /* Быстрый выбор на главной — карточками без скролла */
+  .quick { min-width: 0; display: block; }
+  .quick thead { display: none; }
+  .quick tbody, .quick tr, .quick th, .quick td { display: block; width: 100%; }
+  .quick tbody tr { padding: 10px; border-top: 1px solid var(--line); }
+  .quick tbody tr:first-child { border-top: 0; }
+  .quick tbody th { padding: 0 0 8px; border: 0; font-size: 14px; color: var(--accent); white-space: normal; }
+  .quick tbody td {
+    padding: 4px 0; border: 0; min-width: 0;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+  }
+  .quick tbody td::before {
+    content: attr(data-label);
+    flex: 0 0 68px; font-size: 12px; font-weight: 700; color: var(--muted);
+  }
+  .quick .prod { display: inline-block; margin: 0; padding: 4px 8px; font-size: 12px; }
+
+  .tier-row { grid-template-columns: 54px 1fr; }
+  .tier-label { font-size: 15px; }
   .tier-items { grid-template-columns: 1fr; padding: 8px; }
   .kv { grid-template-columns: 1fr; gap: 2px; }
   .os-card { grid-template-columns: 1fr; }
-  .page-emoji { width: 50px; height: 50px; font-size: 26px; }
-  .tbl td.name { min-width: 145px; }
-  .quick { min-width: 920px; }
-  .quick td { min-width: 155px; }
-  .pending { padding: 10px; }
 }
