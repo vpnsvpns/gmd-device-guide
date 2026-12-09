@@ -579,7 +579,7 @@
       <div class="table-wrap"><table class="quick">
         <thead><tr><th>Сегмент</th>${formats.map(f => `<th>${esc(f.t)}</th>`).join('')}</tr></thead>
         <tbody>${segments.map((s, i) => `<tr><th><span class="seg-ico">${segIcons[i] || '•'}</span>${esc(s.name)}</th>
-          ${formats.map(f => `<td>${(s.cells[f.c] || []).map(productHtml).join('') || '<span class="muted">—</span>'}</td>`).join('')}</tr>`).join('')}
+          ${formats.map(f => `<td data-label="${esc(f.t)}">${(s.cells[f.c] || []).map(productHtml).join('') || '<span class="muted">—</span>'}</td>`).join('')}</tr>`).join('')}
         </tbody></table></div>
 
       <h2 class="section-title">📚 Категории</h2>
