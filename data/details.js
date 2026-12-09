@@ -3,7 +3,7 @@ window.ITEM_DETAILS = {
   // === Клавиатуры ===
   'IPI Aurora65 V2': {
     chip: 'Sparklink (начинка как у Everglide Su66)',
-    img: 'https://keebforce.com/wp-content/uploads/2026/11/gallery-04-ipi-aurora65-v2-hero.webp'
+    img: 'https://keebforce.com/wp-content/uploads/2025/11/ipi-aurora65-silver-1024x1024.webp'
   },
   'ATK VELOTA FUZZY 60/63 V2': {
     chip: 'ATK Blazing Wind RAPTOR Tri-Core (600 МГц + 2×240 МГц + MagNeural)',
