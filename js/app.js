@@ -211,7 +211,11 @@
   function hideTip() { tip.hidden = true; }
 
   let tipId = null;
+  const canHover = () => window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let lastTouch = 0;
+  document.addEventListener('touchstart', () => { lastTouch = Date.now(); tipId = null; hideTip(); }, { passive: true });
   document.addEventListener('mouseover', e => {
+    if (!canHover() || Date.now() - lastTouch < 700) return;
     const tr = e.target.closest('tr[data-item]');
     if (!tr) { if (!e.target.closest('.hover-tip')) { tipId = null; hideTip(); } return; }
     if (tr.classList.contains('open')) { tipId = null; hideTip(); return; }
@@ -637,7 +641,7 @@
     return rows;
   }
 
-  function mergeLiveCsv(tab, csvText) {
+  function mergeLiveCsv(tab, csvText, visibleSet) {
     const oldRows = D[tab] || [];
     const byRowCol = new Map(), byColText = new Map();
     for (const r of oldRows) {
@@ -649,7 +653,10 @@
         byColText.set(`${c.c}::${tidy(c.t)}`, meta);
       }
     }
-    return parseCSV(csvText).map(raw => {
+    const out = [];
+    for (const raw of parseCSV(csvText)) {
+      const c0 = tidy(raw[0] || ''), c1 = unwrap(raw[1] || '');
+      if (visibleSet && /^[SABCDF]/.test(c0) && c1 && !visibleSet.has(`${c0}|${c1}`)) continue;
       const rk = raw.slice(0, 2).map(tidy).join('|');
       const cells = [];
       raw.forEach((v, c) => {
@@ -663,7 +670,33 @@
         }
         cells.push(cell);
       });
-      return cells;
+      out.push(cells);
+    }
+    return out;
+  }
+
+  function fetchVisibleSet(gid) {
+    return new Promise(resolve => {
+      const cbName = '__gviz_' + gid + '_' + Math.random().toString(36).slice(2, 7);
+      const s = document.createElement('script');
+      const done = res => { delete window[cbName]; s.remove(); resolve(res); };
+      const timer = setTimeout(() => done(null), 5000);
+      window[cbName] = data => {
+        clearTimeout(timer);
+        try {
+          const set = new Set();
+          for (const r of (data && data.table && data.table.rows) || []) {
+            const c = r.c || [];
+            const v0 = c[0] && (c[0].f || c[0].v);
+            const v1 = c[1] && (c[1].f || c[1].v);
+            if (v0 && v1) set.add(`${tidy(String(v0))}|${unwrap(String(v1))}`);
+          }
+          done(set.size ? set : null);
+        } catch (_) { done(null); }
+      };
+      s.onerror = () => { clearTimeout(timer); done(null); };
+      s.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?gid=${gid}&headers=1&tqx=responseHandler:${cbName}`;
+      document.head.appendChild(s);
     });
   }
 
@@ -671,11 +704,14 @@
     if (synced.has(tab) || !TAB_GID[tab] || location.protocol === 'file:') return;
     synced.add(tab);
     try {
-      const res = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${TAB_GID[tab]}`, { cache: 'no-store' });
+      const [res, vis] = await Promise.all([
+        fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${TAB_GID[tab]}`, { cache: 'no-store' }),
+        (tab === 'keyboards' || tab === 'switches') ? fetchVisibleSet(TAB_GID[tab]) : Promise.resolve(null)
+      ]);
       if (!res.ok) return;
       const csv = await res.text();
       if (!csv || csv.trim().startsWith('<')) return;
-      D[tab] = mergeLiveCsv(tab, csv);
+      D[tab] = mergeLiveCsv(tab, csv, vis);
       const now = new Date();
       $('#updated').textContent = `live (${now.toTimeString().slice(0, 5)})`;
       if (currentTab === tab && !$('.detail-row', app)) {
