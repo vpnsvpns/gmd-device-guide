@@ -349,7 +349,7 @@
     if (extra.chip) fields.push(`<div class="dkv"><dt>${esc(isEn() ? (EN.ui?.detail?.chip || 'Chip / MCU') : 'Чип')}</dt><dd>${esc(trChip(extra.chip))}</dd></div>`);
     for (const h of it.section.header) {
       const cell = it.cells[h.name];
-      if (cell && cell.cm) fields.push(`<div class="dkv"><dt>${esc(trCol(h.name))} (${isEn() ? 'note' : 'заметка'})</dt><dd>${fmt(cell.cm)}</dd></div>`);
+      if (cell && cell.cm) fields.push(`<div class="dkv"><dt>${esc(isEn() ? 'Note' : 'Заметка')}</dt><dd>${fmt(cell.cm)}</dd></div>`);
     }
     const buys = getBuyLinks(it);
     return `<div class="detail-box${extra.img ? ' has-img' : ''}">
@@ -812,12 +812,14 @@
         const t = v.replace(/\t/g, ' ').trim();
         if (!t) return;
         const cell = { c, t };
-        const m = (rk && byRowCol.get(`${rk}::${c}`)) || byColText.get(`${c}::${tidy(t)}`);
-        if (m) {
-          if (m.l) cell.l = m.l;
-          if (m.rs > 1) cell.rs = m.rs;
-          if (m.st) cell.st = m.st;
-          if (m.cm) cell.cm = m.cm;
+        const mr = rk && byRowCol.get(`${rk}::${c}`);
+        const mc = byColText.get(`${c}::${tidy(t)}`);
+        const l = (mr && mr.l) || (mc && mc.l);
+        if (l) cell.l = l;
+        if (mr) {
+          if (mr.rs > 1) cell.rs = mr.rs;
+          if (mr.st) cell.st = mr.st;
+          if (mr.cm) cell.cm = mr.cm;
         }
         cells.push(cell);
       });
