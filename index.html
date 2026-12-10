@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <script>try{var t=localStorage.getItem('gd_theme');if(t&&t!=='dark'&&t!=='classic')document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body>
   <div class="bg-grid"></div>
@@ -26,6 +27,11 @@
       <a href="#mouse" data-tab="mouse">Мыши</a>
       <a href="#os" data-tab="os">CustomOS</a>
     </nav>
+    <button class="lang-btn" id="lang-btn" aria-label="Сменить язык" title="Switch language">RU</button>
+    <div class="theme-wrap">
+      <button class="theme-btn" id="theme-btn" aria-label="Сменить тему" title="Сменить тему"></button>
+      <div class="theme-menu" id="theme-menu" hidden></div>
+    </div>
     <button class="burger" id="burger" aria-label="Меню">☰</button>
   </header>
 
@@ -33,10 +39,10 @@
 
   <footer class="footer container">
     <div>
-      Данные: <a href="https://docs.google.com/spreadsheets/d/1eRew9GtZz_gpvAuEocC12j8iXREsZ4kCTB9Gz69xFm4/edit" target="_blank" rel="noreferrer">Google-таблица ItzDoVi</a>
-      · обновлено <span id="updated"></span>
+      <span id="f-src">Данные:</span> <a href="https://docs.google.com/spreadsheets/d/1eRew9GtZz_gpvAuEocC12j8iXREsZ4kCTB9Gz69xFm4/edit" target="_blank" rel="noreferrer">Google-таблица ItzDoVi</a>
+      · <span id="f-upd">обновлено</span> <span id="updated"></span>
     </div>
-    <div class="muted">Тирлист актуален для игры в Geometry Dash — для других игр он может отличаться.</div>
+    <div class="muted" id="f-disc">Тирлист актуален для игры в Geometry Dash — для других игр он может отличаться.</div>
   </footer>
 
   <div class="modal" id="modal" hidden>
@@ -48,7 +54,9 @@
   </div>
 
   <script src="data/sheets.js"></script>
+  <script src="data/sheets-en.js"></script>
   <script src="data/details.js"></script>
+  <script src="data/i18n-en.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
