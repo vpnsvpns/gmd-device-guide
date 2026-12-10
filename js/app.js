@@ -189,6 +189,7 @@
       const get = r => cur.roles[r] && item.cells[cur.roles[r]];
       item.tier = tidy(get('tier') && get('tier').t);
       item.name = unwrap(get('name') && get('name').t);
+      if (/^everglide su75 pro$/i.test(item.name)) return;
       item.rec = tidy(get('rec') && get('rec').t);
       item.price = unwrap(get('price') && get('price').t);
       item.priceN = priceNum(item.price);
@@ -228,14 +229,14 @@
       } else if (t.length >= 40) texts.push(cell);
     }
     if (!texts.length && !links.length) return '';
-    const LINK_ORDER = ['0g0nek', 'my keyboard settings', 'version for an english', 'гайд на откат', 'laobaozi'];
+    const LINK_ORDER = ['weija', '0g0nek', 'my keyboard settings', 'version for an english', 'гайд на откат', 'laobaozi'];
     const linkRank = l => { const i = LINK_ORDER.findIndex(k => l[0].toLowerCase().includes(k)); return i === -1 ? 99 : i; };
     links.sort((a, b) => linkRank(a) - linkRank(b));
     const faqLabel = isEn() ? 'FAQ / Info' : 'FAQ / Описание';
     return `<section class="info-compact">
       <div class="info-bar">
         ${texts.length ? `<button class="chip faq-btn" type="button" data-faq aria-expanded="false">${faqLabel} <span>▾</span></button>` : ''}
-        ${links.map(l => linkHtml(l, 'chip link-chip')).join('')}
+        ${links.map(([t, u]) => linkHtml([t.replace(/0g0ne[ck]k?/gi, 'Weija'), u], 'chip link-chip')).join('')}
       </div>
       ${texts.length ? `<div class="info-box info-faq" hidden><div class="info-text">${texts.map(c => {
         if (isEn() && EN.infoSnippets) {
@@ -689,6 +690,7 @@
     const AVATARS = {
       itzdovi: 'https://raw.githubusercontent.com/vpnsvpns/random_tests/main/ItzDoVi.jpg',
       mochinushi: 'https://raw.githubusercontent.com/vpnsvpns/gmd-device-guide/main/mochinushi.jpg',
+      weija: 'https://raw.githubusercontent.com/vpnsvpns/gmd-device-guide/main/0g0neck.jpg',
       '0g0neck': 'https://raw.githubusercontent.com/vpnsvpns/gmd-device-guide/main/0g0neck.jpg',
       rain: 'https://raw.githubusercontent.com/vpnsvpns/random_tests/main/rain.jpg',
       wesker: 'https://raw.githubusercontent.com/vpnsvpns/random_tests/main/Wesker.jpg'
@@ -697,10 +699,12 @@
       itzdovi: { title: 'ItzDoVi', text: 'tg - @ItzDoVi30\nds - itzdovi' }
     };
     const creditHtml = c => {
+      c = c.replace(/0g0ne[ck]k?/gi, 'Weija');
       const key = Object.keys(AVATARS).find(k => c.toLowerCase().includes(k));
       const ava = key ? `<img class="credit-ava" src="${AVATARS[key]}" alt="">` : '';
       const m = /^(.+?)\s*\(([^)]+)\)$/.exec(c);
-      const role = m ? (isEn() && EN.ui.editorRoles[m[2]] ? EN.ui.editorRoles[m[2]] : m[2]) : '';
+      let role = m ? (isEn() && EN.ui.editorRoles[m[2]] ? EN.ui.editorRoles[m[2]] : m[2]) : '';
+      if (role) role = role.charAt(0).toUpperCase() + role.slice(1);
       const label = m ? `<b>${esc(m[1])}</b><span class="muted small">${esc(role)}</span>` : `<b>${esc(c)}</b>`;
       const ct = key && CONTACTS[key] ? ` data-tip-title="${esc(CONTACTS[key].title)}" data-tip="${esc(CONTACTS[key].text)}" tabindex="0"` : '';
       return `<li${ct}>${ava}<div class="credit-info">${label}</div></li>`;
@@ -710,14 +714,22 @@
       discord: '<svg class="soc-ico" viewBox="0 0 24 24" fill="#5865F2" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.7 1.4a18.3 18.3 0 0 0-5.4 0L8.6 3a19.8 19.8 0 0 0-4.9 1.4C.6 9-.2 13.5.2 18a20 20 0 0 0 6.1 3l1.3-2.1c-.7-.3-1.4-.6-2-.9l.5-.4a14.2 14.2 0 0 0 11.8 0l.5.4c-.6.3-1.3.6-2 .9l1.3 2.1a20 20 0 0 0 6.1-3c.5-5.2-.8-9.7-3.5-13.6zM8 15.2c-1.2 0-2.1-1.1-2.1-2.4S6.8 10.4 8 10.4s2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4zm8 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4z"/></svg>',
       telegram: '<svg class="soc-ico" viewBox="0 0 24 24" fill="#2AABEE" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm4.9 6.8-1.6 7.7c-.1.5-.5.7-.9.4l-2.6-1.9-1.2 1.2c-.1.1-.3.3-.6.3l.2-2.7 4.9-4.4c.2-.2 0-.3-.3-.1l-6 3.8-2.6-.8c-.6-.2-.6-.6.1-.8l10.2-3.9c.5-.2.9.1.7.8z"/></svg>',
       youtube: '<svg class="soc-ico" viewBox="0 0 24 24" fill="#FF0033" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>',
-      boosty: '<svg class="soc-ico" viewBox="0 0 24 24" fill="#F15F2C" aria-hidden="true"><path d="M2.661 14.337 6.801 0h6.362L11.88 4.444l-.038.077-3.378 11.733h3.15c-1.321 3.289-2.35 5.867-3.086 7.733-5.816-.063-7.442-4.228-6.02-9.155M8.554 24l7.67-11.035h-3.25l2.83-7.073c4.852.508 7.137 4.33 5.791 8.952C20.16 19.81 14.344 24 8.68 24h-.127z"/></svg>'
+      boosty: '<svg class="soc-ico" viewBox="0 0 24 24" fill="#F15F2C" aria-hidden="true"><path d="M2.661 14.337 6.801 0h6.362L11.88 4.444l-.038.077-3.378 11.733h3.15c-1.321 3.289-2.35 5.867-3.086 7.733-5.816-.063-7.442-4.228-6.02-9.155M8.554 24l7.67-11.035h-3.25l2.83-7.073c4.852.508 7.137 4.33 5.791 8.952C20.16 19.81 14.344 24 8.68 24h-.127z"/></svg>',
+      sheets: '<svg class="soc-ico" viewBox="0 0 24 24" fill="#34A853" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm4 18H6V4h7v5h5v11zm-9-7h6v2H9v-2zm0 4h6v2H9v-2zm0-8h3v2H9V9z"/></svg>'
     };
-    const allSocials = socials.some(([, u]) => /boosty\.to/i.test(u))
-      ? socials
+    const sheetUrl = isEn()
+      ? 'https://docs.google.com/spreadsheets/d/1KcFrx61sztRZNOoZAXz96EggUBBGZgjDDww-ZnIx7jw/edit'
+      : 'https://docs.google.com/spreadsheets/d/1eRew9GtZz_gpvAuEocC12j8iXREsZ4kCTB9Gz69xFm4/edit';
+    const sheetLabel = 'Classic spreadsheet';
+    let allSocials = socials.some(([, u]) => /boosty\.to/i.test(u))
+      ? [...socials]
       : [...socials, ['Boosty', 'https://boosty.to/itzdovi']];
+    if (!allSocials.some(([, u]) => /docs\.google\.com\/spreadsheets/i.test(u))) {
+      allSocials.push([sheetLabel, sheetUrl]);
+    }
     const socialHtml = ([t, u]) => {
       const h = fixHref(u), s = (t + ' ' + u).toLowerCase();
-      const ico = /discord/.test(s) ? SOC_ICONS.discord : /t\.me|telegram/.test(s) ? SOC_ICONS.telegram : /youtu/.test(s) ? SOC_ICONS.youtube : /boosty/.test(s) ? SOC_ICONS.boosty : '';
+      const ico = /discord/.test(s) ? SOC_ICONS.discord : /t\.me|telegram/.test(s) ? SOC_ICONS.telegram : /youtu/.test(s) ? SOC_ICONS.youtube : /boosty/.test(s) ? SOC_ICONS.boosty : /docs\.google\.com\/spreadsheets/.test(s) ? SOC_ICONS.sheets : '';
       return `<a class="social" href="${esc(h)}"${linkAttrs(h)}>${ico}<span>${esc(t)}</span></a>`;
     };
 
