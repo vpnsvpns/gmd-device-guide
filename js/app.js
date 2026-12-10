@@ -709,11 +709,15 @@
     const SOC_ICONS = {
       discord: '<svg class="soc-ico" viewBox="0 0 24 24" fill="#5865F2" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.7 1.4a18.3 18.3 0 0 0-5.4 0L8.6 3a19.8 19.8 0 0 0-4.9 1.4C.6 9-.2 13.5.2 18a20 20 0 0 0 6.1 3l1.3-2.1c-.7-.3-1.4-.6-2-.9l.5-.4a14.2 14.2 0 0 0 11.8 0l.5.4c-.6.3-1.3.6-2 .9l1.3 2.1a20 20 0 0 0 6.1-3c.5-5.2-.8-9.7-3.5-13.6zM8 15.2c-1.2 0-2.1-1.1-2.1-2.4S6.8 10.4 8 10.4s2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4zm8 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4z"/></svg>',
       telegram: '<svg class="soc-ico" viewBox="0 0 24 24" fill="#2AABEE" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm4.9 6.8-1.6 7.7c-.1.5-.5.7-.9.4l-2.6-1.9-1.2 1.2c-.1.1-.3.3-.6.3l.2-2.7 4.9-4.4c.2-.2 0-.3-.3-.1l-6 3.8-2.6-.8c-.6-.2-.6-.6.1-.8l10.2-3.9c.5-.2.9.1.7.8z"/></svg>',
-      youtube: '<svg class="soc-ico" viewBox="0 0 24 24" fill="#FF0033" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>'
+      youtube: '<svg class="soc-ico" viewBox="0 0 24 24" fill="#FF0033" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>',
+      boosty: '<svg class="soc-ico" viewBox="0 0 24 24" fill="#F15F2C" aria-hidden="true"><path d="M2.661 14.337 6.801 0h6.362L11.88 4.444l-.038.077-3.378 11.733h3.15c-1.321 3.289-2.35 5.867-3.086 7.733-5.816-.063-7.442-4.228-6.02-9.155M8.554 24l7.67-11.035h-3.25l2.83-7.073c4.852.508 7.137 4.33 5.791 8.952C20.16 19.81 14.344 24 8.68 24h-.127z"/></svg>'
     };
+    const allSocials = socials.some(([, u]) => /boosty\.to/i.test(u))
+      ? socials
+      : [...socials, ['Boosty', 'https://boosty.to/itzdovi']];
     const socialHtml = ([t, u]) => {
       const h = fixHref(u), s = (t + ' ' + u).toLowerCase();
-      const ico = /discord/.test(s) ? SOC_ICONS.discord : /t\.me|telegram/.test(s) ? SOC_ICONS.telegram : /youtu/.test(s) ? SOC_ICONS.youtube : '';
+      const ico = /discord/.test(s) ? SOC_ICONS.discord : /t\.me|telegram/.test(s) ? SOC_ICONS.telegram : /youtu/.test(s) ? SOC_ICONS.youtube : /boosty/.test(s) ? SOC_ICONS.boosty : '';
       return `<a class="social" href="${esc(h)}"${linkAttrs(h)}>${ico}<span>${esc(t)}</span></a>`;
     };
 
@@ -732,7 +736,7 @@
         </div>
         <div class="hero-side">
           <section class="panel"><h3>👥 ${esc(isEn() ? EN.ui.editors : 'Редакторы таблицы')}</h3><ul class="credits${credits.length > 3 ? ' five' : ''}">${credits.map(creditHtml).join('')}</ul></section>
-          <section class="panel"><h3>🔗 ${esc(isEn() ? EN.ui.community : 'Сообщество')}</h3><div class="socials">${socials.map(socialHtml).join('')}</div></section>
+          <section class="panel"><h3>🔗 ${esc(isEn() ? EN.ui.community : 'Сообщество')}</h3><div class="socials">${allSocials.map(socialHtml).join('')}</div></section>
         </div>
       </section>
 
