@@ -1,0 +1,35 @@
+name: Sync Google Sheet
+
+on:
+  schedule:
+    # Ежедневно в 06:00 UTC (09:00 МСК)
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Update data/sheets.js and data/sheets-en.js from Google Sheets
+        run: python3 tools/update-data.py
+
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet data/sheets.js data/sheets-en.js && [ -z "$(git ls-files --others --exclude-standard data/sheets-en.js)" ]; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/sheets.js data/sheets-en.js
+          git commit -m "chore: sync RU & EN data from Google Sheets"
+          git push
