@@ -135,14 +135,16 @@
     if (s.includes('❌') || s.includes('💀')) return 'bad';
     return 'unknown';
   }
-  const REC_LABEL = { top: '👑 Шикарно', good: '🌟 Хорошо', meh: '➖ Не рекомендую', bad: '❌ Плохо', unknown: '❓ Нет оценки' };
+  const REC_LABEL_RU = { top: '👑 Шикарно', good: '🌟 Хорошо', meh: '➖ Не рекомендую', bad: '❌ Плохо', unknown: '❓ Нет оценки' };
+  const REC_LABEL_EN = { top: '👑 Goated', good: '🌟 Solid', meh: '➖ Mid / Skip', bad: '❌ Trash / Avoid', unknown: '❓ Pending' };
+  const recLabel = k => (isEn() ? REC_LABEL_EN : REC_LABEL_RU)[k] || '';
 
   /* ---------- парсинг табличных листов ---------- */
   const HEADER_FIRST = ['тир', 'модель', 'название', 'tier', 'monitor name', 'os name'];
   const ROLE = {
     tier: ['Тир', 'Tier', 'TIer'],
     name: ['Модель', 'Свитч', 'Название', 'Keyboard name', 'Switch', 'Monitor name', 'OS Name'],
-    rec: ['Рекомендация', 'Оценка', 'Rating'],
+    rec: ['Рекомендация', 'Оценка', 'Rating', 'rating'],
     price: ['Цена', 'Стоимость', 'Price', 'price'],
     buy: ['Купить', 'установить', 'Links', 'Buy', 'Download'],
     note: ['Примечание', 'заметка', 'Description', 'description', 'note']
@@ -160,7 +162,7 @@
         const header = row.map(c => ({ c: c.c, name: c.t }));
         const roles = {};
         for (const [r, names] of Object.entries(ROLE)) {
-          const h = header.find(h => names.includes(h.name));
+          const h = header.find(h => names.some(n => n.toLowerCase() === h.name.trim().toLowerCase()));
           if (h) roles[r] = h.name;
         }
         cur = { header, roles, intro: pendingIntro, entries: [] };
@@ -316,7 +318,7 @@
 
   /* ---------- рендер ---------- */
   const tierBadge = t => t ? `<span class="tier-badge" style="--tc:${tierColor(t)}">${esc(t)}</span>` : '';
-  const recBadge = r => r ? `<span class="rec rec-${recKind(r)}" title="${esc(REC_LABEL[recKind(r)])}">${esc(r)}</span>` : '';
+  const recBadge = r => r ? `<span class="rec rec-${recKind(r)}" title="${esc(recLabel(recKind(r)))}">${esc(r)}</span>` : '';
   const buyLinks = (links, cls = 'buy') => links.map(l => linkHtml(l, cls)).join('');
 
   /* ---------- модалка ---------- */
@@ -905,6 +907,9 @@
     closeModal();
     hideTip();
     PAGES[tab]();
+    app.classList.remove('page-enter');
+    void app.offsetWidth;
+    app.classList.add('page-enter');
     window.scrollTo({ top: 0 });
     syncTab(tab);
   }
