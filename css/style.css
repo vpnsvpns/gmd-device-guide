@@ -351,7 +351,7 @@ a.price:hover { text-decoration: underline; }
 .tbl td.name { font-weight: 700; max-width: 230px; text-align: left; padding-left: 10px; }
 .tbl td:has(.tier-badge) { width: 1%; white-space: nowrap; padding-right: 4px; }
 .tbl td.strike { text-decoration: line-through; opacity: .6; }
-.tbl td.strike a { text-decoration: line-through; }
+.tbl td.strike a, .prod.strike { text-decoration: line-through !important; opacity: .55; }
 .tbl td.has-cm { position: relative; }
 .tbl td.has-cm::after {
   content: ''; position: absolute; top: 0; right: 0;
