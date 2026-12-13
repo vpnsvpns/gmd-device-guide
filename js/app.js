@@ -668,14 +668,22 @@
       for (const f of formats) if (m[f.c]) (seg.cells[f.c] = seg.cells[f.c] || []).push(m[f.c]);
     });
 
+    const strikeNames = new Set();
+    for (const r of (data.keyboards || [])) {
+      const nc = r.find(c => c.c === 1 && c.st);
+      if (nc && nc.t) strikeNames.add(unwrap(nc.t).toLowerCase());
+    }
+    const isStrike = name => name && strikeNames.has(tidy(name).toLowerCase());
+
     const productHtml = cell => {
       const L = cleanLinks(cell).filter(l => l[0] !== 'ссылка');
-      if (!L.length) return tidy(cell.t) === '-' ? '<span class="muted">—</span>' : cell.t.split('\n').map(s => tidy(s)).filter(Boolean).map(s => `<span class="prod">${esc(s)}</span>`).join('');
+      if (!L.length) return tidy(cell.t) === '-' ? '<span class="muted">—</span>' : cell.t.split('\n').map(s => tidy(s)).filter(Boolean).map(s => `<span class="prod${(cell.st || isStrike(s)) ? ' strike' : ''}">${esc(s)}</span>`).join('');
       return L.map(([t, u]) => {
-        if (!isEn()) return linkHtml([t, u], 'prod');
+        const cls = (cell.st || isStrike(t)) ? 'prod strike' : 'prod';
+        if (!isEn()) return linkHtml([t, u], cls);
         const eu = EN.euBuy && Object.entries(EN.euBuy).find(([k]) => k.toLowerCase().includes(t.toLowerCase()) || t.toLowerCase().includes(k.toLowerCase()));
         const nu = eu ? eu[1][0][1] : (!/ozon\.|wildberries\.|avito\./i.test(u) ? toGlobalAli(u) : '#keyboards');
-        return linkHtml([t, nu], 'prod');
+        return linkHtml([t, nu], cls);
       }).join('');
     };
     const segIcons = ['🏆', '💎', '💰', '📡'];
