@@ -397,7 +397,10 @@
       }
       return;
     }
-    if (e.target.closest('[data-close]')) return closeModal();
+    if (e.target.closest('[data-close]')) {
+      if (!e.target.closest('button') && $('.ee-box') && Date.now() - eeOpenedAt < 1500) return;
+      return closeModal();
+    }
     const tr = e.target.closest('tr[data-item]');
     if (tr && !e.target.closest('a')) return toggleRow(tr);
     const card = e.target.closest('[data-item]');
@@ -717,7 +720,8 @@
       if (role) role = role.charAt(0).toUpperCase() + role.slice(1);
       const label = m ? `<b>${esc(m[1])}</b><span class="muted small">${esc(role)}</span>` : `<b>${esc(c)}</b>`;
       const ct = key && CONTACTS[key] ? ` data-tip-title="${esc(CONTACTS[key].title)}" data-tip="${esc(CONTACTS[key].text)}" tabindex="0"` : '';
-      return `<li${ct}>${ava}<div class="credit-info">${label}</div></li>`;
+      const ee = key === 'itzdovi' ? ' data-easter="itzdovi"' : '';
+      return `<li${ct}${ee}>${ava}<div class="credit-info">${label}</div></li>`;
     };
 
     const SOC_ICONS = {
@@ -985,7 +989,50 @@
     route();
   });
 
+  let doviClicks = 0;
+  let eeOpenedAt = 0;
+  function openEasterEgg() {
+    eeOpenedAt = Date.now();
+    $('#modal-body').innerHTML = `
+      <div class="ee-box">
+        <div class="detail-head"><strong>🔒 ${isEn() ? 'Secret Menu' : 'Секретное меню'}</strong></div>
+        <p class="muted">${isEn() ? 'Hint: Music' : 'Подсказка: Музыка'}</p>
+        <form class="ee-form" id="ee-form">
+          <input class="ee-input" id="ee-input" type="text" autocomplete="off" placeholder="${isEn() ? 'Enter secret word...' : 'Впиши слово...'}">
+          <button class="btn" type="submit">${isEn() ? 'Check' : 'Проверить'}</button>
+        </form>
+        <div class="ee-msg" id="ee-msg"></div>
+      </div>`;
+    $('#modal').hidden = false;
+    document.body.classList.add('no-scroll');
+    const inp = $('#ee-input');
+    if (inp) inp.focus();
+    const form = $('#ee-form');
+    if (form) form.addEventListener('submit', ev => {
+      ev.preventDefault();
+      const val = (inp ? inp.value : '').trim().toLowerCase();
+      const msg = $('#ee-msg');
+      if (!msg) return;
+      if (val === 'maretu') {
+        msg.innerHTML = '<div class="ee-win">Ты нашёл пасхалку, пиши мне в тг <a href="https://t.me/aquaprih" target="_blank" rel="noreferrer">@aquaprih</a></div>';
+      } else {
+        msg.innerHTML = `<div class="muted small">${isEn() ? 'Nope, try again...' : 'Неверно, попробуй ещё...'}</div>`;
+      }
+    });
+  }
+
   $('#burger').addEventListener('click', () => document.body.classList.toggle('nav-open'));
+  app.addEventListener('click', e => {
+    if (e.target.closest('[data-easter="itzdovi"]')) {
+      doviClicks++;
+      if (doviClicks >= 10) {
+        doviClicks = 0;
+        openEasterEgg();
+      }
+    } else if (currentTab === 'menu') {
+      doviClicks = 0;
+    }
+  });
   $('#updated').textContent = window.SHEET_UPDATED || '—';
   window.addEventListener('hashchange', route);
   route();
