@@ -690,3 +690,17 @@ a.price:hover { text-decoration: underline; }
     transition-duration: .01ms !important;
   }
 }
+
+.ee-box { display: grid; gap: 12px; padding-top: 4px; }
+.ee-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.ee-input {
+  flex: 1 1 200px; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--bg2); color: var(--text);
+  font: inherit; outline: none; transition: border-color .16s ease;
+}
+.ee-input:focus { border-color: var(--accent); }
+.ee-win {
+  padding: 12px 14px; border-radius: 10px;
+  background: rgba(167, 139, 250, .14); border: 1px solid var(--accent);
+  font-weight: 600; animation: detailSlide .2s ease both;
+}
