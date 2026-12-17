@@ -341,7 +341,16 @@
     $('#modal').hidden = false;
     document.body.classList.add('no-scroll');
   }
-  function closeModal() { $('#modal').hidden = true; document.body.classList.remove('no-scroll'); }
+  function closeModal() {
+    const m = $('#modal');
+    if (!m || m.hidden || m.classList.contains('closing')) return;
+    m.classList.add('closing');
+    document.body.classList.remove('no-scroll');
+    setTimeout(() => {
+      m.hidden = true;
+      m.classList.remove('closing');
+    }, 160);
+  }
   function detailHtml(it) {
     const r = it.section.roles;
     const skip = new Set([r.tier, r.name, r.rec, r.buy].filter(Boolean));
@@ -369,8 +378,11 @@
   function toggleRow(tr) {
     const next = tr.nextElementSibling;
     if (next && next.classList.contains('detail-row')) {
-      next.remove();
       tr.classList.remove('open');
+      if (!next.classList.contains('closing')) {
+        next.classList.add('closing');
+        setTimeout(() => { if (next.parentNode) next.remove(); }, 180);
+      }
       return;
     }
     const it = items[+tr.dataset.item];
@@ -671,12 +683,11 @@
       for (const f of formats) if (m[f.c]) (seg.cells[f.c] = seg.cells[f.c] || []).push(m[f.c]);
     });
 
-    const strikeNames = new Set();
-    for (const r of (data.keyboards || [])) {
-      const nc = r.find(c => c.c === 1 && c.st);
-      if (nc && nc.t) strikeNames.add(unwrap(nc.t).toLowerCase());
-    }
-    const isStrike = name => name && strikeNames.has(tidy(name).toLowerCase());
+    const isStrike = name => {
+      if (!name) return false;
+      const n = tidy(name).toLowerCase();
+      return /geonworks venom tkl/i.test(n);
+    };
 
     const productHtml = cell => {
       const L = cleanLinks(cell).filter(l => l[0] !== 'ссылка');
@@ -936,15 +947,43 @@
     { id: 'graphite', ru: 'Графитовая',   en: 'Graphite', dot: '#181b21' },
     { id: 'geodify',  ru: 'Geodify',      en: 'Geodify',  dot: 'linear-gradient(135deg,#2a1f3d,#d4a373)' }
   ];
+  const ACCENT_LIST = [
+    { id: 'purple', c1: '#a78bfa', c2: '#c4b5fd', rgb: '167, 139, 250', ru: 'Фиолетовый', en: 'Purple' },
+    { id: 'blue',   c1: '#38bdf8', c2: '#7dd3fc', rgb: '56, 189, 248',  ru: 'Голубой',    en: 'Blue' },
+    { id: 'teal',   c1: '#2dd4bf', c2: '#5eead4', rgb: '45, 212, 191',  ru: 'Бирюзовый',  en: 'Teal' },
+    { id: 'green',  c1: '#4ade80', c2: '#86efac', rgb: '74, 222, 128',  ru: 'Зелёный',    en: 'Green' },
+    { id: 'orange', c1: '#fb923c', c2: '#fdba74', rgb: '251, 146, 60',  ru: 'Оранжевый',  en: 'Orange' },
+    { id: 'pink',   c1: '#f472b6', c2: '#f9a8d4', rgb: '244, 114, 182', ru: 'Розовый',    en: 'Pink' },
+    { id: 'yellow', c1: '#facc15', c2: '#fde047', rgb: '250, 204, 21',  ru: 'Жёлтый',     en: 'Yellow' }
+  ];
   const curTheme = () => document.documentElement.dataset.theme || 'classic';
+  const curAccent = () => {
+    try { return localStorage.getItem('gd_accent') || 'purple'; } catch (e) { return 'purple'; }
+  };
+  const isRgbOn = () => document.documentElement.dataset.rgb !== 'off';
+  function applyAccent(id) {
+    const a = ACCENT_LIST.find(x => x.id === id) || ACCENT_LIST[0];
+    const root = document.documentElement.style;
+    root.setProperty('--accent', a.c1);
+    root.setProperty('--accent2', a.c2);
+    root.setProperty('--accent-rgb', a.rgb);
+    try { localStorage.setItem('gd_accent', a.id); } catch (err) {}
+  }
   function renderThemeMenu() {
     const active = curTheme();
-    themeMenu.innerHTML = THEME_LIST.map(t =>
+    const activeAcc = curAccent();
+    const rgbOn = isRgbOn();
+    const themesHtml = THEME_LIST.map(t =>
       `<button class="theme-opt${t.id === active ? ' on' : ''}" data-set-theme="${t.id}"><span>${isEn() ? t.en : t.ru}</span><i class="theme-dot" style="background:${t.dot}"></i></button>`
     ).join('');
+    const accentsHtml = ACCENT_LIST.map(a =>
+      `<button class="accent-swatch${a.id === activeAcc ? ' on' : ''}" data-set-accent="${a.id}" title="${isEn() ? a.en : a.ru}" aria-label="${isEn() ? a.en : a.ru}" style="background:${a.c1}">${a.id === activeAcc ? '✓' : ''}</button>`
+    ).join('');
+    const rgbHtml = `<button class="theme-opt${rgbOn ? ' on' : ''}" data-toggle-rgb="1"><span>${isEn() ? 'Background glow' : 'Свечение фона'}</span><span>${rgbOn ? (isEn() ? 'ON' : 'ВКЛ') : (isEn() ? 'OFF' : 'ВЫКЛ')}</span></button>`;
+    themeMenu.innerHTML = `${themesHtml}<div class="theme-sep"></div><div class="theme-label">${isEn() ? 'Accent color' : 'Цвет оформления'}</div><div class="accent-grid">${accentsHtml}</div><div class="theme-sep"></div>${rgbHtml}`;
     const isLight = active === 'light';
     themeBtn.innerHTML = isLight ? SUN_ICO : MOON_ICO;
-    themeBtn.title = isEn() ? 'Theme' : 'Тема оформления';
+    themeBtn.title = isEn() ? 'Theme & Color' : 'Тема и цвет';
     themeBtn.setAttribute('aria-label', themeBtn.title);
   }
   renderThemeMenu();
@@ -953,6 +992,21 @@
     themeMenu.hidden = !themeMenu.hidden;
   });
   themeMenu.addEventListener('click', e => {
+    const acc = e.target.closest('[data-set-accent]');
+    if (acc) {
+      applyAccent(acc.dataset.setAccent);
+      renderThemeMenu();
+      return;
+    }
+    const rgb = e.target.closest('[data-toggle-rgb]');
+    if (rgb) {
+      const nextOn = !isRgbOn();
+      if (nextOn) delete document.documentElement.dataset.rgb;
+      else document.documentElement.dataset.rgb = 'off';
+      try { localStorage.setItem('gd_rgb', nextOn ? 'on' : 'off'); } catch (err) {}
+      renderThemeMenu();
+      return;
+    }
     const b = e.target.closest('[data-set-theme]');
     if (!b) return;
     const t = b.dataset.setTheme;
