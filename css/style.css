@@ -33,24 +33,40 @@ mark { background: rgba(255, 70, 90, .15); color: #ff8b9a; padding: 0 3px; borde
 
 .bg-grid {
   position: fixed;
-  inset: -30%;
+  inset: -35%;
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(48% 44% at 18% 22%, rgba(var(--accent-rgb), .24), transparent 70%),
-    radial-gradient(44% 46% at 82% 18%, rgba(var(--accent-rgb), .16), transparent 70%),
-    radial-gradient(46% 46% at 68% 82%, rgba(var(--accent-rgb), .14), transparent 70%),
-    radial-gradient(42% 42% at 24% 78%, rgba(var(--accent-rgb), .10), transparent 70%);
-  filter: blur(60px) saturate(1.15);
-  animation: rgbFlow 18s ease-in-out infinite alternate;
-  will-change: transform;
+    radial-gradient(50% 45% at 20% 22%, rgba(var(--accent-rgb), .38), transparent 68%),
+    radial-gradient(45% 48% at 82% 20%, rgba(var(--accent-rgb), .28), transparent 68%),
+    radial-gradient(48% 48% at 68% 82%, rgba(var(--accent-rgb), .26), transparent 68%),
+    radial-gradient(44% 44% at 22% 78%, rgba(var(--accent-rgb), .20), transparent 68%);
+  filter: blur(55px) saturate(1.3);
+  animation: rgbFlow 10s ease-in-out infinite alternate, glowBreath 6s ease-in-out infinite alternate;
+  will-change: transform, opacity;
 }
-html[data-theme="light"] .bg-grid { opacity: .45; }
+.bg-grid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, transparent 20%, rgba(var(--accent-rgb), .18) 45%, rgba(var(--accent-rgb), .06) 55%, transparent 80%);
+  background-size: 220% 220%;
+  animation: bgShimmer 9s ease-in-out infinite alternate;
+}
+html[data-theme="light"] .bg-grid { opacity: .55; }
 html[data-rgb="off"] .bg-grid { display: none; }
 @keyframes rgbFlow {
-  0%   { transform: translate3d(-2%, -2%, 0) scale(1) rotate(0deg); }
-  50%  { transform: translate3d(2%, 1.5%, 0) scale(1.06) rotate(3deg); }
-  100% { transform: translate3d(-1.5%, 2.5%, 0) scale(1.03) rotate(-2deg); }
+  0%   { transform: translate3d(-6%, -4%, 0) scale(1) rotate(-3deg); }
+  50%  { transform: translate3d(5%, 3%, 0) scale(1.1) rotate(4deg); }
+  100% { transform: translate3d(-3%, 6%, 0) scale(1.06) rotate(-2deg); }
+}
+@keyframes glowBreath {
+  0%   { opacity: .78; }
+  100% { opacity: 1; }
+}
+@keyframes bgShimmer {
+  0%   { background-position: 0% 20%; }
+  100% { background-position: 100% 80%; }
 }
 
 .container { max-width: 1360px; margin: 0 auto; padding: 0 20px; }
