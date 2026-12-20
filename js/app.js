@@ -191,7 +191,12 @@
       const get = r => cur.roles[r] && item.cells[cur.roles[r]];
       item.tier = tidy(get('tier') && get('tier').t);
       item.name = unwrap(get('name') && get('name').t);
-      if (/^everglide su75 pro$/i.test(item.name)) return;
+      if (/^everglide su75 pro$/i.test(item.name)) {
+        const nCell = get('name');
+        const pCell = get('price');
+        if (nCell) nCell.st = true;
+        if (pCell) pCell.st = true;
+      }
       item.rec = tidy(get('rec') && get('rec').t);
       item.price = unwrap(get('price') && get('price').t);
       item.priceN = priceNum(item.price);
@@ -846,7 +851,8 @@
     const out = [];
     for (const raw of parseCSV(csvText)) {
       const c0 = tidy(raw[0] || ''), c1 = unwrap(raw[1] || '');
-      if (visibleSet && /^[SABCDF]/.test(c0) && c1 && !visibleSet.has(`${c0}|${c1}`)) continue;
+      const keepHidden = /^everglide su75 pro$/i.test(c1);
+      if (visibleSet && !keepHidden && /^[SABCDF]/.test(c0) && c1 && !visibleSet.has(`${c0}|${c1}`)) continue;
       const rk = raw.slice(0, 2).map(tidy).join('|');
       const cells = [];
       raw.forEach((v, c) => {
