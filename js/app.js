@@ -930,15 +930,20 @@
     let tab = location.hash.replace('#', '').split('?')[0];
     if (tab.startsWith('gid=')) tab = GID[tab.slice(4)] || 'menu';
     if (!TABS.includes(tab)) tab = 'menu';
+    const prevIdx = TABS.indexOf(currentTab);
+    const nextIdx = TABS.indexOf(tab);
+    const dirCls = prevIdx === -1 || nextIdx === prevIdx
+      ? 'page-enter-right'
+      : (nextIdx > prevIdx ? 'page-enter-right' : 'page-enter-left');
     currentTab = tab;
     $$('#tabs a').forEach(a => a.classList.toggle('active', a.dataset.tab === tab));
     document.body.classList.remove('nav-open');
     closeModal();
     hideTip();
     PAGES[tab]();
-    app.classList.remove('page-enter');
+    app.classList.remove('page-enter', 'page-enter-right', 'page-enter-left');
     void app.offsetWidth;
-    app.classList.add('page-enter');
+    app.classList.add('page-enter', dirCls);
     window.scrollTo({ top: 0 });
     syncTab(tab);
   }
